@@ -197,3 +197,60 @@ button:focus-visible, select:focus-visible, a:focus-visible {
  .model .phone{display:none}
  .stages button{font-size:11px}
 }
+
+/* Order record */
+.details {max-width:1110px;padding-top:14px}
+.back,.detail-head,.record h2,.customer,.customer a,.lead,.identity,.choices label,.save-status,.saved {
+  display:flex;align-items:center;gap:10px;
+}
+.back {min-height:44px;color:var(--brand);font-weight:600}
+.back:hover{text-decoration:underline}
+.detail-head{flex-wrap:wrap;margin:8px 0 22px;gap:16px}
+.detail-layout {display:grid;grid-template-columns:minmax(0,1.82fr) minmax(320px,1fr);gap:22px;align-items:start}
+.record {padding-inline:28px;overflow-wrap:anywhere}
+.record section{padding-block:22px;border-top:1px solid var(--line)}
+.lead,.identity,.customer {justify-content:space-between;flex-wrap:wrap}
+.lead{padding-block:26px 22px}
+.lead .device {font-size:20px;font-weight:700;gap:16px}
+.lead .phone {transform:scale(1.25);margin-inline:5px}
+.lead strong {font-size:18px}
+.lead small,.identity small {display:block;color:var(--muted);font-size:13px;font-weight:400}
+.identity {padding-bottom:23px;gap:16px}
+.identity small {margin-bottom:4px}
+.record h2,.choices legend {font-size:16px;font-weight:700}
+.record h2 svg,.saved {color:var(--brand)}
+.record p {color:#354d58;line-height:2.05;white-space:pre-wrap;margin-top:9px;font-size:15px}
+.customer {margin-top:9px}
+.customer strong {font-size:16px;font-weight:500}
+.customer a {color:var(--brand);border-radius:10px;background:#ecf8f4;min-height:44px;padding-inline:14px;font-weight:600}
+.edit-status {padding:24px}
+.choices {min-width:0}
+.choices legend{margin-bottom:18px}
+.choices label {position:relative;min-height:49px;cursor:pointer;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px}
+.choices label[data-chosen=true]{background:#edf9f5;border-color:var(--brand);color:var(--brand);font-weight:600}
+.choices label:hover {border-color:var(--brand)}
+.choices small {margin-inline-start:auto;color:var(--muted)}
+.choices input {width:17px;height:17px;accent-color:var(--brand)}
+.choices p,.updated {font-size:13px;color:var(--muted);line-height:1.8;margin-top:15px}
+.choices p {min-height:48px}
+.save-status {width:100%;justify-content:center;margin-top:16px}
+.save-status:disabled {color:#556974;background:#e6eef0}
+.saved,.edit-status [role=alert]{margin-top:12px;font-size:13px;line-height:1.8}
+.saved svg{flex:none}
+.edit-status [role=alert] {color:#b42318}
+.updated {text-align:center;font-size:12px}
+@media(max-width:860px){
+ .detail-layout {grid-template-columns:minmax(0,1fr);gap:16px}
+ .details {max-width:640px;padding-top:6px}
+ .detail-head {gap:10px;margin:4px 0 16px}
+ .detail-head h1 {font-size:19px}
+ .lead .device,.lead strong {font-size:16px}
+ .lead {gap:18px;padding-block:20px}
+ .identity,.record section {padding-block:16px}
+ .identity {padding-top:0}
+ .record,.edit-status {padding-inline:18px}
+ .record p {font-size:14px}
+ .customer strong {font-size:14px}
+ .choices p{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
