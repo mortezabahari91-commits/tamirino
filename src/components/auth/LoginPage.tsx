@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Loader2, Wrench } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Wordmark } from '../layout/AppHeader';
 import type { LoginCredentials } from '../../types/models';
 
 interface LoginPageProps {
@@ -69,20 +70,13 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-10 sm:px-6">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
-        <div className="mb-8 flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-sky-700 text-white">
-            <Wrench className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">تعمیرینو</h1>
-            <p className="mt-0.5 text-sm text-slate-500">
-              سامانه مدیریت سفارش‌های تعمیرگاه موبایل
-            </p>
-          </div>
+    <main className="signin">
+      <div className="login-panel">
+        <div className="login-brand">
+          <Wordmark />
+          <p>مدیریت سفارش‌های تعمیرگاه موبایل</p>
         </div>
-
+        <h1>ورود به پنل تعمیرگاه</h1>
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <div>
             <label
@@ -207,7 +201,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                 <span>در حال ورود...</span>
               </>
             ) : (
-              <span>ورود به پنل تعمیرگاه</span>
+              <span>ورود به پنل</span>
             )}
           </button>
         </form>
