@@ -1,18 +1,9 @@
-import { ORDER_STATUS_META } from '../../constants/orderStatus';
-import type { OrderStatus } from '../../types/models';
+import { ORDER_STATUSES, type OrderStatus } from '../../types/models';
 
-interface OrderStatusLabelProps {
-  status: OrderStatus;
-  size?: 'sm' | 'md';
-}
-
-export function OrderStatusLabel({ status, size = 'sm' }: OrderStatusLabelProps) {
-  const meta = ORDER_STATUS_META[status];
-  const sizeClass = size === 'md' ? 'text-sm' : 'text-xs';
-
+export function OrderStatusLabel({ status }: { status: OrderStatus; size?: 'sm' | 'md' }) {
   return (
-    <span className={`inline-block whitespace-nowrap font-semibold ${sizeClass} ${meta.textColorClass}`}>
-      {meta.value}
+    <span className="status-tag" data-stage={ORDER_STATUSES.indexOf(status) + 1}>
+      {status}
     </span>
   );
 }

@@ -5,7 +5,7 @@ import { LoginPage } from './components/auth/LoginPage';
 import { ConfigErrorScreen } from './components/common/ConfigErrorScreen';
 import { AppHeader } from './components/layout/AppHeader';
 import { OrderDetailsPage } from './components/orders/OrderDetailsPage';
-import type { StatusFilterValue } from './components/orders/OrderFiltersBar';
+import type { SortKey, StatusFilterValue } from './components/orders/OrderFiltersBar';
 import { OrdersPage } from './components/orders/OrdersPage';
 import { supabaseConfigValidation } from './lib/supabaseClient';
 import { authService, type AuthIdentity } from './services/authService';
@@ -29,6 +29,7 @@ export default function App() {
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [ordersError, setOrdersError] = useState<string | null>(null);
 
+  const [sort, setSort] = useState<SortKey>('new');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<StatusFilterValue>('همه');
 
@@ -55,6 +56,7 @@ export default function App() {
     setProfileError(null);
 
     setAllOrders([]);
+    setSort('new');
     setIsLoadingOrders(false);
     setOrdersError(null);
 
@@ -439,6 +441,8 @@ export default function App() {
           )
         ) : (
           <OrdersPage
+            sort={sort}
+            onSort={setSort}
             workshop={workshopSession.workshop}
             allOrders={allOrders}
             filteredOrders={filteredOrders}

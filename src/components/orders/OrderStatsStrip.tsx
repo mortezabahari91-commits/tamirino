@@ -1,41 +1,41 @@
-import type { RepairOrder } from '../../types/models';
+import { ClipboardList, Inbox, ScanSearch, Wrench, PackageCheck, CircleCheck } from 'lucide-react';
+import { ORDER_STATUSES, type RepairOrder } from '../../types/models';
 import { toPersianDigits } from '../../utils/formatters';
+import type { StatusFilterValue } from './OrderFiltersBar';
 
-interface OrderStatsStripProps {
+const icons = [ClipboardList, Inbox, ScanSearch, Wrench, PackageCheck, CircleCheck];
+const options: StatusFilterValue[] = ['همه', ...ORDER_STATUSES];
+
+export function OrderStatsStrip({
+  orders,
+  selected,
+  onChange,
+}: {
   orders: RepairOrder[];
-}
-
-export function OrderStatsStrip({ orders }: OrderStatsStripProps) {
-  const totalCount = orders.length;
-  const inProgressCount = orders.filter(
-    (order) =>
-      order.status === 'پذیرش شده' ||
-      order.status === 'در حال بررسی' ||
-      order.status === 'در حال تعمیر'
-  ).length;
-  const readyCount = orders.filter((order) => order.status === 'آماده تحویل').length;
-  const deliveredCount = orders.filter((order) => order.status === 'تحویل شده').length;
-
-  const stats = [
-    { label: 'کل سفارش‌ها', value: totalCount, valueClass: 'text-slate-900' },
-    { label: 'در جریان تعمیر', value: inProgressCount, valueClass: 'text-amber-700' },
-    { label: 'آماده تحویل', value: readyCount, valueClass: 'text-emerald-700' },
-    { label: 'تحویل شده', value: deliveredCount, valueClass: 'text-slate-600' },
-  ];
-
+  selected: StatusFilterValue;
+  onChange: (value: StatusFilterValue) => void;
+}) {
   return (
-    <section
-      aria-label="خلاصه وضعیت سفارش‌ها"
-      className="grid grid-cols-2 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-4 sm:divide-x sm:divide-y-0 sm:divide-x-reverse"
-    >
-      {stats.map((item) => (
-        <div key={item.label} className="px-4 py-3.5 sm:px-5 sm:py-4">
-          <div className="text-xs text-slate-500">{item.label}</div>
-          <div className={`mt-1 text-2xl font-bold tabular-nums-fa ${item.valueClass}`}>
-            {toPersianDigits(item.value)}
-          </div>
-        </div>
-      ))}
-    </section>
+    <div role="group" aria-label="فیلتر بر اساس وضعیت" className="stages">
+      {options.map((status, index) => {
+        const Icon = icons[index];
+        const count = index ? orders.filter((o) => o.status === status).length : orders.length;
+        return (
+          <button
+            key={status}
+            className="surface"
+            data-stage={index}
+            aria-pressed={selected === status}
+            onClick={() => onChange(status)}
+          >
+            <span>{index ? status : 'همه سفارش‌ها'}</span>
+            <strong>{toPersianDigits(count)}</strong>
+            <i>
+              <Icon aria-hidden size={21} />
+            </i>
+          </button>
+        );
+      })}
+    </div>
   );
 }
