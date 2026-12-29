@@ -5,6 +5,7 @@ import { toPersianDigits } from '../../utils/formatters';
 interface AppHeaderProps {
   session: AuthSession;
   activeOrderNumber?: string | null;
+  isSigningOut?: boolean;
   onNavigateOrders: () => void;
   onLogout: () => void;
 }
@@ -12,6 +13,7 @@ interface AppHeaderProps {
 export function AppHeader({
   session,
   activeOrderNumber,
+  isSigningOut = false,
   onNavigateOrders,
   onLogout,
 }: AppHeaderProps) {
@@ -58,10 +60,11 @@ export function AppHeader({
           <button
             type="button"
             onClick={onLogout}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-1"
+            disabled={isSigningOut}
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>خروج</span>
+            <span>{isSigningOut ? 'در حال خروج...' : 'خروج'}</span>
           </button>
         </div>
       </div>

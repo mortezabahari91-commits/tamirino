@@ -42,6 +42,8 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
     setSubmitError(null);
 
     const validationErrors = validate();
@@ -55,18 +57,15 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
     try {
       await onLogin({ email: email.trim(), password });
-    } catch {
-      setSubmitError('ورود با خطا مواجه شد. لطفاً دوباره تلاش کنید.');
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : 'ورود با خطا مواجه شد. لطفاً دوباره تلاش کنید.';
+      setSubmitError(message);
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleFillDemo = () => {
-    setEmail('admin@tamirino.ir');
-    setPassword('123456');
-    setErrors({});
-    setSubmitError(null);
   };
 
   return (
@@ -98,24 +97,32 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               type="email"
               dir="ltr"
               autoComplete="email"
-              placeholder="admin@tamirino.ir"
+              placeholder="name@example.com"
               value={email}
+              disabled={isSubmitting}
               onChange={(event) => {
                 setEmail(event.target.value);
                 if (errors.email) {
                   setErrors((prev) => ({ ...prev, email: undefined }));
                 }
+                if (submitError) {
+                  setSubmitError(null);
+                }
               }}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'login-email-error' : undefined}
-              className={`block min-h-[44px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-left text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 ${
+              className={`block min-h-[44px] w-full rounded-lg border bg-white px-3.5 py-2.5 text-left text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 disabled:bg-slate-50 disabled:text-slate-500 ${
                 errors.email
                   ? 'border-red-400 focus:border-red-500 focus:ring-red-100'
                   : 'border-slate-300 focus:border-sky-700 focus:ring-sky-100'
               }`}
             />
             {errors.email && (
-              <p id="login-email-error" role="alert" className="mt-1.5 text-xs font-medium text-red-600">
+              <p
+                id="login-email-error"
+                role="alert"
+                className="mt-1.5 text-xs font-medium text-red-600"
+              >
                 {errors.email}
               </p>
             )}
@@ -137,15 +144,19 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                 autoComplete="current-password"
                 placeholder="••••••"
                 value={password}
+                disabled={isSubmitting}
                 onChange={(event) => {
                   setPassword(event.target.value);
                   if (errors.password) {
                     setErrors((prev) => ({ ...prev, password: undefined }));
                   }
+                  if (submitError) {
+                    setSubmitError(null);
+                  }
                 }}
                 aria-invalid={Boolean(errors.password)}
                 aria-describedby={errors.password ? 'login-password-error' : undefined}
-                className={`block min-h-[44px] w-full rounded-lg border bg-white py-2.5 pr-3.5 pl-11 text-left text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 ${
+                className={`block min-h-[44px] w-full rounded-lg border bg-white py-2.5 pr-3.5 pl-11 text-left text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-2 disabled:bg-slate-50 disabled:text-slate-500 ${
                   errors.password
                     ? 'border-red-400 focus:border-red-500 focus:ring-red-100'
                     : 'border-slate-300 focus:border-sky-700 focus:ring-sky-100'
@@ -154,8 +165,9 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
+                disabled={isSubmitting}
                 aria-label={showPassword ? 'مخفی کردن رمز عبور' : 'نمایش رمز عبور'}
-                className="absolute inset-y-0 left-0 flex w-11 items-center justify-center text-slate-500 transition-colors hover:text-slate-700 focus-visible:outline-none focus-visible:text-sky-700"
+                className="absolute inset-y-0 left-0 flex w-11 items-center justify-center text-slate-500 transition-colors hover:text-slate-700 focus-visible:outline-none focus-visible:text-sky-700 disabled:opacity-50"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -199,20 +211,6 @@ export function LoginPage({ onLogin }: LoginPageProps) {
             )}
           </button>
         </form>
-
-        <div className="mt-6 border-t border-slate-200 pt-5">
-          <p className="text-xs leading-6 text-slate-500">
-            ورود در این مرحله شبیه‌سازی شده است. می‌توانید با هر ایمیل معتبر و رمز عبور حداقل ۶
-            کاراکتر وارد شوید.
-          </p>
-          <button
-            type="button"
-            onClick={handleFillDemo}
-            className="mt-2.5 text-xs font-semibold text-sky-700 transition-colors hover:text-sky-800 hover:underline focus-visible:outline-none focus-visible:underline"
-          >
-            تکمیل خودکار اطلاعات ورود نمونه
-          </button>
-        </div>
       </div>
     </main>
   );

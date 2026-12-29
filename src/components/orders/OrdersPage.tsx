@@ -14,11 +14,13 @@ interface OrdersPageProps {
   allOrders: RepairOrder[];
   filteredOrders: RepairOrder[];
   isLoading: boolean;
+  errorMessage?: string | null;
   searchQuery: string;
   selectedStatus: StatusFilterValue;
   onSearchChange: (value: string) => void;
   onStatusChange: (status: StatusFilterValue) => void;
   onResetFilters: () => void;
+  onRetry?: () => void;
   onSelectOrder: (orderId: string) => void;
 }
 
@@ -27,11 +29,13 @@ export function OrdersPage({
   allOrders,
   filteredOrders,
   isLoading,
+  errorMessage,
   searchQuery,
   selectedStatus,
   onSearchChange,
   onStatusChange,
   onResetFilters,
+  onRetry,
   onSelectOrder,
 }: OrdersPageProps) {
   const hasActiveFilters = searchQuery.trim() !== '' || selectedStatus !== 'همه';
@@ -80,6 +84,23 @@ export function OrdersPage({
                 <div className="h-4 w-20 animate-pulse rounded bg-slate-200" />
               </div>
             ))}
+          </div>
+        ) : errorMessage ? (
+          <div role="alert" className="px-6 py-14 text-center">
+            <p className="text-base font-semibold text-red-700">
+              خطا در دریافت سفارش‌ها
+            </p>
+            <p className="mt-1.5 text-sm text-slate-600">{errorMessage}</p>
+            {onRetry && (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="mt-5 inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>تلاش مجدد</span>
+              </button>
+            )}
           </div>
         ) : filteredOrders.length === 0 ? (
           <div className="px-6 py-14 text-center">

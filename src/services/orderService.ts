@@ -1,23 +1,19 @@
-import { MOCK_ORDERS } from '../data/mockOrders';
-import type { OrderFilterParams, OrderStatus, RepairOrder } from '../types/models';
+import { getSupabaseClient } from '../lib/supabaseClient';
+import {
+  ORDER_STATUSES,
+  type OrderFilterParams,
+  type OrderStatus,
+  type RepairOrder,
+} from '../types/models';
 import { normalizeSearchText, toEnglishDigits } from '../utils/formatters';
 
-const ORDERS_STORAGE_KEY = 'tamirino_phase1_orders_v1';
+const ORDER_SELECT_COLUMNS =
+  'id, workshop_id, order_number, customer_name, customer_phone, device_brand, device_model, device_color, device_imei, reported_issue, technician_note, estimated_cost_toman, status, registered_at, updated_at';
 
 export interface OrderRepository {
-  listOrders(workshopId: string, filters?: OrderFilterParams): Promise<RepairOrder[]>;
-  getOrderById(workshopId: string, orderId: string): Promise<RepairOrder | null>;
-  updateOrderStatus(
-    workshopId: string,
-    orderId: string,
-    newStatus: OrderStatus
-  ): Promise<RepairOrder>;
-}
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    window.setTimeout(resolve, ms);
-  });
+  listOrders(): Promise<RepairOrder[]>;
+  getOrderById(orderId: string): Promise<RepairOrder | null>;
+  updateOrderStatus(orderId: string, newStatus: OrderStatus): Promise<RepairOrder>;
 }
 
 export function filterOrders(
@@ -55,81 +51,74 @@ export function filterOrders(
   return results;
 }
 
-class MockOrderService implements OrderRepository {
-  private orders: RepairOrder[];
+class SupabaseOrderService implements OrderRepository {
+  async listOrders(): Promise<RepairOrder[]> {
+    const supabase = getSupabaseClient();
 
-  constructor() {
-    this.orders = this.loadInitialOrders();
+    // Authorization is enforced exclusively by PostgreSQL RLS on public.orders.
+    const { data, error } = await supabase
+      .from('orders')
+      .select(ORDER_SELECT_COLUMNS)
+      .order('registered_at', { ascending: false });
+
+    if (error) {
+      throw new Error('دریافت فهرست سفارش‌ها با خطا مواجه شد. لطفاً دوباره تلاش کنید.');
+    }
+
+    return (data ?? []) as RepairOrder[];
   }
 
-  private loadInitialOrders(): RepairOrder[] {
-    try {
-      const raw = window.sessionStorage.getItem(ORDERS_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as RepairOrder[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
+  async getOrderById(orderId: string): Promise<RepairOrder | null> {
+    const supabase = getSupabaseClient();
+
+    const { data, error } = await supabase
+      .from('orders')
+      .select(ORDER_SELECT_COLUMNS)
+      .eq('id', orderId)
+      .maybeSingle();
+
+    if (error) {
+      throw new Error('دریافت جزئیات سفارش با خطا مواجه شد. لطفاً دوباره تلاش کنید.');
+    }
+
+    return (data as RepairOrder | null) ?? null;
+  }
+
+  async updateOrderStatus(orderId: string, newStatus: OrderStatus): Promise<RepairOrder> {
+    if (!ORDER_STATUSES.includes(newStatus)) {
+      throw new Error('وضعیت انتخاب‌شده معتبر نیست.');
+    }
+
+    const supabase = getSupabaseClient();
+
+    // Update ONLY the status column to comply with column-level GRANT UPDATE (status)
+    // and return the updated row to verify exactly one authorized record changed.
+    const { data, error } = await supabase
+      .from('orders')
+      .update({ status: newStatus })
+      .eq('id', orderId)
+      .select(ORDER_SELECT_COLUMNS);
+
+    if (error) {
+      if (error.code === '23514') {
+        throw new Error('وضعیت انتخاب‌شده توسط سامانه معتبر تشخیص داده نشد.');
       }
-    } catch {
-      // Fall back to static mock dataset.
-    }
-    return MOCK_ORDERS.map((order) => ({ ...order }));
-  }
-
-  private persistOrders(): void {
-    try {
-      window.sessionStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(this.orders));
-    } catch {
-      // Ignore storage errors and keep in-memory state.
-    }
-  }
-
-  async listOrders(workshopId: string, filters?: OrderFilterParams): Promise<RepairOrder[]> {
-    await delay(180);
-
-    const workshopOrders = this.orders.filter((order) => order.workshop_id === workshopId);
-    const results = filterOrders(workshopOrders, filters);
-
-    return results
-      .map((order) => ({ ...order }))
-      .sort((a, b) => new Date(b.registered_at).getTime() - new Date(a.registered_at).getTime());
-  }
-
-  async getOrderById(workshopId: string, orderId: string): Promise<RepairOrder | null> {
-    await delay(120);
-    const found = this.orders.find(
-      (order) => order.workshop_id === workshopId && order.id === orderId
-    );
-    return found ? { ...found } : null;
-  }
-
-  async updateOrderStatus(
-    workshopId: string,
-    orderId: string,
-    newStatus: OrderStatus
-  ): Promise<RepairOrder> {
-    await delay(260);
-
-    const index = this.orders.findIndex(
-      (order) => order.workshop_id === workshopId && order.id === orderId
-    );
-
-    if (index === -1) {
-      throw new Error('سفارش مورد نظر یافت نشد.');
+      if (error.code === '42501') {
+        throw new Error('شما مجوز تغییر وضعیت این سفارش را ندارید.');
+      }
+      throw new Error('ذخیره وضعیت سفارش با خطا مواجه شد. لطفاً دوباره تلاش کنید.');
     }
 
-    const updatedOrder: RepairOrder = {
-      ...this.orders[index],
-      status: newStatus,
-      updated_at: new Date().toISOString(),
-    };
+    if (!Array.isArray(data) || data.length === 0) {
+      throw new Error('سفارش مورد نظر یافت نشد یا دسترسی تغییر وضعیت آن وجود ندارد.');
+    }
 
-    this.orders[index] = updatedOrder;
-    this.persistOrders();
+    if (data.length !== 1) {
+      throw new Error('خطای غیرمنتظره هنگام بروزرسانی وضعیت سفارش رخ داد.');
+    }
 
-    return { ...updatedOrder };
+    return data[0] as RepairOrder;
   }
 }
 
-export const orderService: OrderRepository = new MockOrderService();
+export const orderService: OrderRepository = new SupabaseOrderService();

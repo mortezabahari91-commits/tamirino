@@ -46,8 +46,13 @@ export function OrderDetailsPage({
     try {
       await onSaveStatus(order.id, draftStatus);
       setSaveMessage(`وضعیت سفارش با موفقیت به «${draftStatus}» تغییر یافت.`);
-    } catch {
-      setSaveError('ذخیره وضعیت با خطا مواجه شد. لطفاً دوباره تلاش کنید.');
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : 'ذخیره وضعیت با خطا مواجه شد. لطفاً دوباره تلاش کنید.';
+      setDraftStatus(order.status);
+      setSaveError(message);
     } finally {
       setIsSaving(false);
     }
@@ -200,7 +205,9 @@ export function OrderDetailsPage({
                   return (
                     <label
                       key={status}
-                      className={`flex min-h-[44px] cursor-pointer items-start gap-3 rounded-lg border px-3.5 py-2.5 transition-colors ${
+                      className={`flex min-h-[44px] items-start gap-3 rounded-lg border px-3.5 py-2.5 transition-colors ${
+                        isSaving ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
+                      } ${
                         isSelected
                           ? 'border-sky-700 bg-sky-50/50'
                           : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
@@ -211,6 +218,7 @@ export function OrderDetailsPage({
                         name="order_status"
                         value={status}
                         checked={isSelected}
+                        disabled={isSaving}
                         onChange={() => {
                           setDraftStatus(status);
                           setSaveMessage(null);

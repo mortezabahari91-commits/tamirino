@@ -16,6 +16,5 @@ export const MOCK_DEMO_USER: User = {
   workshop_id: DEFAULT_WORKSHOP_ID,
   full_name: 'امیررضا تهرانی',
   email: 'admin@tamirino.ir',
-  role: 'owner',
   created_at: '2025-03-21T08:00:00.000Z',
 };

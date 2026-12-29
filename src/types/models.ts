@@ -8,14 +8,19 @@ export const ORDER_STATUSES = [
 
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-export type UserRole = 'owner' | 'technician' | 'receptionist';
-
 export interface Workshop {
   id: string;
   name: string;
   city: string;
-  address: string;
-  phone: string;
+  address?: string | null;
+  phone?: string | null;
+  created_at: string;
+}
+
+export interface ProfileRecord {
+  id: string;
+  full_name: string;
+  workshop_id: string;
   created_at: string;
 }
 
@@ -24,7 +29,6 @@ export interface User {
   workshop_id: string;
   full_name: string;
   email: string;
-  role: UserRole;
   created_at: string;
 }
 
@@ -37,9 +41,9 @@ export interface RepairOrder {
   device_brand: string;
   device_model: string;
   device_color: string;
-  device_imei?: string;
+  device_imei?: string | null;
   reported_issue: string;
-  technician_note?: string;
+  technician_note?: string | null;
   estimated_cost_toman: number;
   status: OrderStatus;
   registered_at: string;
@@ -59,5 +63,4 @@ export interface LoginCredentials {
 export interface AuthSession {
   user: User;
   workshop: Workshop;
-  authenticated_at: string;
 }
